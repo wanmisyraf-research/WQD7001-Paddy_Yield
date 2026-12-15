@@ -1,0 +1,77 @@
+{
+  "model_name": "Random Forest (tuned)",
+  "selected_features": [
+    "DAP_20days",
+    "Hectares",
+    "LP_Mainfield(in Tonnes)",
+    "LP_nurseryarea(in Tonnes)",
+    "Micronutrients_70Days",
+    "Nursery area (Cents)",
+    "Pest_60Day(in ml)",
+    "Potassh_50Days",
+    "Seedrate(in Kg)",
+    "Trash(in bundles)",
+    "Urea_40Days",
+    "Weed28D_thiobencarb"
+  ],
+  "target": "Paddy yield(in Kg)",
+  "seed": 42,
+  "test_metrics": {
+    "RMSE": 911.995,
+    "MAE": 658.469,
+    "R2": 0.9903
+  },
+  "label_encoders": {
+    "Agriblock": [
+      "chinnasalem",
+      "cuddalore",
+      "kallakurichi",
+      "kurinjipadi",
+      "panruti",
+      "sankarapuram"
+    ],
+    "Variety": [
+      "co_43",
+      "delux ponni",
+      "ponmani"
+    ],
+    "Soil Types": [
+      "alluvial",
+      "clay"
+    ],
+    "Nursery": [
+      "dry",
+      "wet"
+    ],
+    "Wind Direction_D1_D30": [
+      "e",
+      "ene",
+      "nw",
+      "sse",
+      "sw",
+      "w"
+    ],
+    "Wind Direction_D31_D60": [
+      "ene",
+      "ne",
+      "s",
+      "w",
+      "wnw"
+    ],
+    "Wind Direction_D61_D90": [
+      "ne",
+      "nne",
+      "nnw",
+      "se",
+      "sw"
+    ],
+    "Wind Direction_D91_D120": [
+      "nnw",
+      "nw",
+      "s",
+      "sse",
+      "w",
+      "wsw"
+    ]
+  }
+}
