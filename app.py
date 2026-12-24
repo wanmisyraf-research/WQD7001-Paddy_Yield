@@ -136,7 +136,7 @@ with tab_forecast:
         st.success(
             "**High Yield Projection:** Your configured farm inputs indicate above-average productivity."
         )
-    elif yield_per_ha >= dataset_mean_per_ha * 0.90:
+    elif yield_per_ha >= dataset_mean_per_ha * 0.95:
         st.info(
             "**Standard Yield Projection:** Your predicted output aligns closely with the historical regional baseline."
         )
