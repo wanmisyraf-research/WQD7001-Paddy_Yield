@@ -80,7 +80,14 @@ with st.sidebar:
         if col == "Hectares":
             col_min = max(col_min, 0.1)  # Guard against division by zero
 
-        if col_max <= 50.0:
+        if clean_label.startswith("Farm Size"):
+            user_inputs[col] = st.number_input(
+                clean_label,
+                min_value = col_min,
+                max_value = col_max,
+                value = max(col_med,col_min),
+            )
+        elif col_max <= 50.0:
             user_inputs[col] = st.slider(
                 clean_label,
                 min_value=col_min,
