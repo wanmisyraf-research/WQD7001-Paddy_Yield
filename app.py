@@ -32,6 +32,14 @@ DISPLAY_LABELS = {
     "Trash(in bundles)": "Crop Residue / Trash (Bundles)",
 }
 
+TOP_5_FEATURES = {
+    "Nursery Area (Cents)",
+    "Micronutrients at Day 70 (kg)",
+    "Pesticide at Day 60 (ml)",
+    "Farm Size (Hectares)",
+    "Urea Fertiliser at Day 40 (kg)",
+}
+
 # ==========================================
 # 2. CACHED MODEL & DATA LOADERS
 # ==========================================
@@ -64,12 +72,18 @@ user_inputs = {}
 ui_features = [f for f in DISPLAY_LABELS if f in metadata["selected_features"]] + [
     f for f in metadata["selected_features"] if f not in DISPLAY_LABELS
 ]
-
+ui_features = [f for f in DISPLAY_LABELS if f in metadata["selected_features"]] + [
+    f for f in metadata["selected_features"] if f not in DISPLAY_LABELS
+]
+ui_features.sort(key=lambda f: DISPLAY_LABELS.get(f, f) not in TOP_5_FEATURES)
 with st.sidebar:
     st.header("Farming Inputs")
     st.caption(
         f"Model: **{metadata['model_name']}** ({len(metadata['selected_features'])} features)"
     )
+
+    def _sync_input(target_key, source_key):
+        st.session_state[target_key] = st.session_state[source_key]
 
     for col in ui_features:
         clean_label = DISPLAY_LABELS.get(col, col)
@@ -80,27 +94,54 @@ with st.sidebar:
         if col == "Hectares":
             col_min = max(col_min, 0.1)  # Guard against division by zero
 
-        if clean_label.startswith("Farm Size"):
-            user_inputs[col] = st.number_input(
-                clean_label,
-                min_value = col_min,
-                max_value = col_max,
-                value = max(col_med,col_min),
-            )
-        elif col_max <= 50.0:
-            user_inputs[col] = st.slider(
-                clean_label,
-                min_value=col_min,
-                max_value=col_max,
-                value=max(col_med, col_min),
-                step=0.5 if col_max <= 25 else 1.0,
-            )
+        step = (col_max - col_min) / 100
+
+        if clean_label in TOP_5_FEATURES:
+            num_key = f"num_{col}"
+            sld_key = f"sld_{col}"
+            default_val = max(col_med, col_min)
+
+            if num_key not in st.session_state:
+                st.session_state[num_key] = default_val
+            if sld_key not in st.session_state:
+                st.session_state[sld_key] = default_val
+
+            st.markdown(f"**{clean_label}**")
+            col_num, col_sld = st.columns([1, 2])
+
+            with col_num:
+                st.number_input(
+                    clean_label,
+                    min_value=col_min,
+                    max_value=col_max,
+                    step=step,
+                    key=num_key,
+                    on_change=_sync_input,
+                    args=(sld_key, num_key),
+                    label_visibility="collapsed",
+                )
+
+            with col_sld:
+                st.slider(
+                    clean_label,
+                    min_value=col_min,
+                    max_value=col_max,
+                    step=step,
+                    key=sld_key,
+                    on_change=_sync_input,
+                    args=(num_key, sld_key),
+                    label_visibility="collapsed",
+                )
+
+            user_inputs[col] = st.session_state[num_key]
+
         else:
             user_inputs[col] = st.number_input(
                 clean_label,
                 min_value=col_min,
                 max_value=col_max,
                 value=max(col_med, col_min),
+                step=step,
             )
 
 # ==========================================
